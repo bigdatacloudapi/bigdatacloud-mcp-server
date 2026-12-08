@@ -1,6 +1,5 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import { DEPRECATED_ALIASES, mapAliasArgs } from "./aliases.ts";
 import type { CatalogueEndpoint, CatalogueParam } from "./catalogue.ts";
 import { ENDPOINTS } from "./catalogue.generated.ts";
 import { BdcError } from "./errors.ts";
@@ -127,32 +126,6 @@ export function createServer(options: ServerOptions = {}): McpServer {
         annotations,
       },
       async (args) => callEndpoint(endpoint, args as Record<string, unknown>, clientOptions),
-    );
-  }
-
-  for (const alias of DEPRECATED_ALIASES) {
-    const endpoint = ENDPOINTS.find((item) => item.id === alias.endpointId);
-    if (!endpoint) {
-      throw new Error(`Deprecated alias ${alias.name} does not match a public endpoint`);
-    }
-    const shape = inputShape(endpoint);
-    if (alias.name === "bgp-prefixes") {
-      shape.isIPv4 = z
-        .boolean()
-        .optional()
-        .describe("Deprecated name for isv4. Ignored when isv4 is set.");
-    }
-    server.registerTool(
-      alias.name,
-      {
-        title: `Deprecated: ${endpoint.title}`,
-        description: `Deprecated: use ${endpoint.id}. ${alias.note} ${toolDescription(endpoint)}`,
-        inputSchema: shape,
-        annotations,
-        _meta: { deprecated: true, replacedBy: endpoint.id },
-      },
-      async (args) =>
-        callEndpoint(endpoint, mapAliasArgs(alias.name, args as Record<string, unknown>), clientOptions),
     );
   }
 

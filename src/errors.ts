@@ -69,19 +69,32 @@ export class BdcError extends Error {
 }
 
 /**
- * Classify an HTTP status. For 403, a quota/limit/exceeded description wins over
- * an access-denied description, because the public docs sentence contains both.
- * 401 is documented on some endpoints and is treated as an authorisation failure.
- * 402 is not a documented quota signal.
+ * The API uses HTTP 403 for two different failures. Quota is only the sentence
+ * that contains both "monthly" and "reached". The generic access-denied sentence
+ * is an invalid, missing, blacklisted or not-entitled key. The word "quota" on
+ * its own is not enough. HTTP 401 is not an auth status: the API sends 400, and
+ * 401, 405 or 406 appear only inside the body's status field.
  */
+function isMonthlyQuotaReached(description: string): boolean {
+  const text = description.toLowerCase();
+  return text.includes("monthly") && text.includes("reached");
+}
+
+function isGenericKeyDenial(description: string): boolean {
+  const text = description
+    .toLowerCase()
+    .replace(/[^a-z]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return text.includes("access denied or your quota limit has been exceeded");
+}
+
 export function classifyStatus(status: number, description: string): ErrorKind {
   if (status === 404) return "NotFound";
-  if (status === 400 || status === 405) return "InvalidRequest";
-  if (status === 403 || status === 401) {
-    const text = description.toLowerCase();
-    if (/quota|limit|exceed/.test(text)) return "QuotaExceeded";
-    if (/key|unauthori|access denied/.test(text)) return "InvalidKey";
-    if (status === 401) return "InvalidKey";
+  if (status === 400 || status === 401 || status === 405) return "InvalidRequest";
+  if (status === 403) {
+    if (isMonthlyQuotaReached(description)) return "QuotaExceeded";
+    if (isGenericKeyDenial(description)) return "InvalidKey";
     return "AccessDenied";
   }
   if (status >= 500) return "Server";

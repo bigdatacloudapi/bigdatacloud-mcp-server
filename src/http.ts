@@ -111,7 +111,8 @@ export class BdcClient {
             "User-Agent": this.#userAgent,
             "x-bdc-key": this.#apiKey,
           },
-          redirect: "follow",
+          // Refuse redirects so the API key is not sent to another host.
+          redirect: "error",
           signal: AbortSignal.timeout(this.#timeoutMs),
         });
         const body = await response.text();

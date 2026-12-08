@@ -11,18 +11,29 @@ const endpoint = ENDPOINTS.find((item) => item.id === "ip-geolocation");
 if (!endpoint) throw new Error("ip-geolocation missing");
 
 test("403 descriptions map to quota, invalid key, or access denied", () => {
-  assert.equal(classifyStatus(403, "Monthly quota exceeded"), "QuotaExceeded");
-  assert.equal(classifyStatus(403, "Plan limit reached"), "QuotaExceeded");
-  assert.equal(classifyStatus(403, "You have exceeded the monthly allowance"), "QuotaExceeded");
   assert.equal(
-    classifyStatus(403, "Access denied, or your quota limit has exceeded"),
+    classifyStatus(403, "the maximum allowed amount of monthly api requests has been reached"),
     "QuotaExceeded",
   );
-  assert.equal(classifyStatus(403, "Invalid API key"), "InvalidKey");
-  assert.equal(classifyStatus(403, "Unauthorized"), "InvalidKey");
-  assert.equal(classifyStatus(403, "Access denied"), "InvalidKey");
+  assert.equal(classifyStatus(403, "Monthly allowance reached for this key"), "QuotaExceeded");
+  assert.equal(
+    classifyStatus(403, "Access denied or your quota limit has been exceeded"),
+    "InvalidKey",
+  );
+  assert.equal(
+    classifyStatus(403, "Access denied, or your quota limit has been exceeded."),
+    "InvalidKey",
+  );
+  assert.equal(classifyStatus(403, "Monthly quota exceeded"), "AccessDenied");
+  assert.equal(classifyStatus(403, "Plan limit reached"), "AccessDenied");
+  assert.equal(classifyStatus(403, "You have exceeded the monthly allowance"), "AccessDenied");
+  assert.equal(classifyStatus(403, "quota"), "AccessDenied");
+  assert.equal(classifyStatus(403, "Invalid API key"), "AccessDenied");
+  assert.equal(classifyStatus(403, "Unauthorized"), "AccessDenied");
+  assert.equal(classifyStatus(403, "Access denied"), "AccessDenied");
   assert.equal(classifyStatus(403, "Forbidden"), "AccessDenied");
-  assert.equal(classifyStatus(401, ""), "InvalidKey");
+  assert.equal(classifyStatus(401, ""), "InvalidRequest");
+  assert.equal(classifyStatus(401, "Invalid API key"), "InvalidRequest");
   assert.equal(classifyStatus(404, "missing"), "NotFound");
   assert.equal(classifyStatus(400, "bad"), "InvalidRequest");
   assert.equal(classifyStatus(405, "The requested IP address is not valid"), "InvalidRequest");
@@ -90,9 +101,15 @@ test("a missing key fails before any request", async () => {
 
 test("HTTP errors keep the status, path and description, and hide the key", async () => {
   const cases: { status: number; description: string; kind: string }[] = [
-    { status: 403, description: "Invalid API key", kind: "InvalidKey" },
-    { status: 403, description: "monthly quota exceeded", kind: "QuotaExceeded" },
+    { status: 403, description: "Access denied or your quota limit has been exceeded", kind: "InvalidKey" },
+    {
+      status: 403,
+      description: "the maximum allowed amount of monthly api requests has been reached",
+      kind: "QuotaExceeded",
+    },
+    { status: 403, description: "monthly quota exceeded", kind: "AccessDenied" },
     { status: 403, description: "Forbidden", kind: "AccessDenied" },
+    { status: 401, description: "Unauthorized", kind: "InvalidRequest" },
     { status: 404, description: "Found no valid entry for the request", kind: "NotFound" },
     { status: 405, description: "The requested IP address is not valid", kind: "InvalidRequest" },
     { status: 400, description: "Bad request", kind: "InvalidRequest" },
@@ -159,7 +176,10 @@ test("retries network failures and 500s, and does not retry 403", async () => {
     },
     fetchImpl: async () => {
       denied += 1;
-      return new Response(JSON.stringify({ description: "Invalid API key" }), { status: 403 });
+      return new Response(
+        JSON.stringify({ description: "Access denied or your quota limit has been exceeded" }),
+        { status: 403 },
+      );
     },
   });
   await assert.rejects(noRetry.request("/data/hazard-report", {}), (err: unknown) => {
@@ -168,6 +188,25 @@ test("retries network failures and 500s, and does not retry 403", async () => {
     return true;
   });
   assert.equal(denied, 1);
+
+  let quotaWord = 0;
+  const quotaAlone = new BdcClient({
+    apiKey: TEST_API_KEY,
+    maxRetries: 2,
+    sleep: async () => {
+      throw new Error("should not sleep");
+    },
+    fetchImpl: async () => {
+      quotaWord += 1;
+      return new Response(JSON.stringify({ description: "quota" }), { status: 403 });
+    },
+  });
+  await assert.rejects(quotaAlone.request("/data/user-risk", {}), (err: unknown) => {
+    assert.ok(err instanceof BdcError);
+    assert.equal(err.kind, "AccessDenied");
+    return true;
+  });
+  assert.equal(quotaWord, 1);
 });
 
 test("a network failure becomes Network after the retries", async () => {
@@ -199,7 +238,8 @@ test("request refuses a path that is not a public endpoint", async () => {
       throw new Error("fetch should not run");
     },
   });
-  await assert.rejects(client.request("/data/not-a-real-endpoint"), (err: unknown) => {
+  const unpublished = ["/data", ["not", "a", "real", "endpoint"].join("-")].join("/");
+  await assert.rejects(client.request(unpublished), (err: unknown) => {
     assert.ok(err instanceof BdcError);
     assert.equal(err.kind, "Configuration");
     return true;

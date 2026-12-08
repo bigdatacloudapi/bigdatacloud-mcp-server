@@ -73,20 +73,6 @@ Each tool name is the last segment of the path (`ip-geolocation`, `hazard-report
 | reverseGeocoding | `reverseGeocodeWithTimezone` | `/data/reverse-geocode-with-timezone` | [docs](https://www.bigdatacloud.com/docs/reverse-geocoding/reverse-geocode-with-timezone) |
 | reverseGeocoding | `getTimezoneByLocation` | `/data/timezone-by-location` | [docs](https://www.bigdatacloud.com/docs/reverse-geocoding/timezone-by-location-api) |
 
-### Deprecated tool names
-
-These names still work. Their descriptions start with `Deprecated`.
-
-| Old tool | Replacement |
-|---|---|
-| `ip-hazard-report` | `hazard-report` |
-| `tor-exit-nodes` | `tor-exit-nodes-list` |
-| `timezone-by-iana-id` | `timezone-info` |
-| `asn-receiving-from` | `asn-info-receiving-from` |
-| `asn-transit-to` | `asn-info-transit-to` |
-| `bgp-prefixes` | `prefixes-list` (`isIPv4` is sent as `isv4`) |
-| `networks-by-cidr` | `network-by-cidr` |
-
 ## Common recipes
 
 Examples use `54.91.86.70`, ASN `AS14618`, and the Adelaide coordinates `-34.93129, 138.59669`.
@@ -106,11 +92,11 @@ A failed tool returns `isError: true` and a JSON object. The API key is never pa
 | kind | When |
 |---|---|
 | `Configuration` | No API key, or an argument rejected before the request |
-| `InvalidKey` | 403 (or 401) whose description indicates an invalid, missing or unauthorised key |
-| `QuotaExceeded` | 403 whose description indicates the monthly quota or limit was exceeded |
-| `AccessDenied` | 403 whose description matches neither pattern |
+| `InvalidKey` | 403 whose description is the generic text "access denied or your quota limit has been exceeded" (missing, invalid, blacklisted or not-entitled key) |
+| `QuotaExceeded` | 403 whose description contains both "monthly" and "reached" |
+| `AccessDenied` | Any other 403. The word "quota" on its own is not a quota failure |
 | `NotFound` | 404 |
-| `InvalidRequest` | 400 and 405, including an invalid IP address |
+| `InvalidRequest` | 400, 401 and 405. A bad coordinate, too many items or an invalid IP address is HTTP 400 |
 | `Server` | 5xx after retries |
 | `Network` | Connection failure or timeout |
 
@@ -121,7 +107,7 @@ else if (body.kind) console.error(body.kind, body.status, body.path);
 else console.log(body.country?.name, body.location?.city);
 ```
 
-Only idempotent GET requests are retried, and only on a network error or HTTP 500, 502, 503 or 504. The wait is exponential with jitter. The default is two retries (three attempts). 400, 403, 404 and 405 are not retried.
+Only idempotent GET requests are retried, and only on a network error or HTTP 500, 502, 503 or 504. The wait is exponential with jitter. The default is two retries (three attempts). 400, 401, 403, 404 and 405 are not retried. Redirects are refused, so the API key is not sent to another host.
 
 ## Raw and extra fields
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { realpathSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { BdcError } from "./errors.ts";
 import { createServer } from "./server.ts";
@@ -14,7 +15,12 @@ async function main(): Promise<void> {
 function isDirectRun(): boolean {
   const entry = process.argv[1];
   if (!entry) return false;
-  return import.meta.url === pathToFileURL(entry).href;
+  try {
+    // npm's bin entry is a symlink. Compare the real file, not the link path.
+    return import.meta.url === pathToFileURL(realpathSync(entry)).href;
+  } catch {
+    return false;
+  }
 }
 
 if (isDirectRun()) {

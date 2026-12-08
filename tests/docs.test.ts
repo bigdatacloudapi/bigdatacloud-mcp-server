@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { EXAMPLE_IP } from "../src/examples.ts";
@@ -42,7 +43,30 @@ test("docs use the example IP and no banned address", () => {
   }
 });
 
+const COVERAGE = [
+  "scripts/sdk_coverage_check.py",
+  "--manifest",
+  "endpoints.json",
+  "--src",
+  "src",
+  "--docs",
+  "README.md",
+  "--docs",
+  "tests",
+  "--passthrough",
+];
+
 test("coverage check reports zero failures", () => {
+  const result = spawnSync("python3", COVERAGE, { encoding: "utf8" });
+  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+  assert.match(result.stdout, /26 endpoints checked, 0 failure\(s\)/);
+});
+
+test("coverage check fails on a non-public path literal", () => {
+  const dir = mkdtempSync(join(tmpdir(), "bdc-cov-"));
+  const file = join(dir, "sample.md");
+  const slug = ["not", "a", "public", "endpoint"].join("-");
+  writeFileSync(file, `Request /data/${slug} here.\n`);
   const result = spawnSync(
     "python3",
     [
@@ -52,11 +76,16 @@ test("coverage check reports zero failures", () => {
       "--src",
       "src",
       "--docs",
-      "README.md",
+      file,
       "--passthrough",
     ],
     { encoding: "utf8" },
   );
-  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
-  assert.match(result.stdout, /0 failure\(s\)/);
+  try {
+    assert.notEqual(result.status, 0, result.stdout);
+    assert.match(result.stdout, new RegExp(`non-public path literal /data/${slug}`));
+    assert.match(result.stdout, /26 endpoints checked, [1-9]/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

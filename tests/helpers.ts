@@ -22,6 +22,7 @@ export interface RecordedRequest {
   url: URL;
   method: string;
   headers: Record<string, string>;
+  redirect?: RequestRedirect;
 }
 
 export function recordingFetch(body: string, status = 200): {
@@ -38,7 +39,7 @@ export function recordingFetch(body: string, status = 200): {
     if (raw && typeof raw === "object" && !Array.isArray(raw) && !(raw instanceof Headers)) {
       for (const [key, value] of Object.entries(raw)) headers[key.toLowerCase()] = String(value);
     }
-    requests.push({ url, method: init?.method ?? "GET", headers });
+    requests.push({ url, method: init?.method ?? "GET", headers, redirect: init?.redirect });
     return new Response(body, { status, headers: { "content-type": "application/json" } });
   };
   return { fetchImpl, requests };

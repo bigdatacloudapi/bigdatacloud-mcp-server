@@ -25,23 +25,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `asn-info-receiving-from` and `asn-info-transit-to` send `batchSize=10` and `offset=0` when those arguments are omitted. Other optional parameters are omitted so the API can apply its own defaults.
 - Supported Node.js releases are 22, 24 and 26.
 
-### Deprecated
-
-- `ip-hazard-report` → `hazard-report`
-- `tor-exit-nodes` → `tor-exit-nodes-list`
-- `timezone-by-iana-id` → `timezone-info`
-- `asn-receiving-from` → `asn-info-receiving-from`
-- `asn-transit-to` → `asn-info-transit-to`
-- `bgp-prefixes` → `prefixes-list` (`isIPv4` is accepted on the alias and sent as `isv4`)
-- `networks-by-cidr` → `network-by-cidr`
-
 ### Removed
 
 - The `all-countries` tool. The countries list is not a public keyed endpoint.
+- Previous tool names. Call the current name:
+  - `ip-hazard-report` is now `hazard-report`
+  - `tor-exit-nodes` is now `tor-exit-nodes-list`
+  - `timezone-by-iana-id` is now `timezone-info`
+  - `asn-receiving-from` is now `asn-info-receiving-from`
+  - `asn-transit-to` is now `asn-info-transit-to`
+  - `bgp-prefixes` is now `prefixes-list` (`isIPv4` is not accepted; use `isv4`)
+  - `networks-by-cidr` is now `network-by-cidr`
 
 ### Fixed
 
-- Quota and access failures are HTTP 403. Tool errors no longer describe 402 as a quota response.
+- HTTP 403 is `QuotaExceeded` only when the description contains both "monthly" and "reached". The generic "access denied or your quota limit has been exceeded" description is `InvalidKey`. Any other 403 is `AccessDenied`. HTTP 401 is `InvalidRequest`. Tool errors no longer describe 402 as a quota response.
+- The server starts when an MCP client launches it through the npm bin symlink.
+- Redirects are refused, so the `x-bdc-key` header is not sent to another host.
 - `prefixes-list` uses the wire parameter `isv4`. Omitting it no longer forces `true`.
 
 ### Security

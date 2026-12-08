@@ -32,7 +32,7 @@ jobs:
       - run: npm run lint
       - run: npm run build
       - run: npm test
-      - run: npm run check
+      - run: python3 scripts/sdk_coverage_check.py --manifest endpoints.json --src src --docs README.md --docs tests --passthrough
 
   live:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')

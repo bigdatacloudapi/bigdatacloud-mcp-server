@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { DEPRECATED_ALIASES } from "../src/aliases.ts";
 import { ENDPOINTS } from "../src/catalogue.generated.ts";
 import { EXAMPLE_IP } from "../src/examples.ts";
 import { PACKAGE_VERSION } from "../src/version.ts";
@@ -14,24 +13,17 @@ import {
   withClient,
 } from "./helpers.ts";
 
-test("lists the 26 public tools and the deprecated aliases", async () => {
+test("lists the 26 public tools", async () => {
   const recorded = recordingFetch("{}", 200);
   const server = createServer({ apiKey: TEST_API_KEY, fetchImpl: recorded.fetchImpl, maxRetries: 0 });
   await withClient(server, async (client) => {
     const listed = await client.listTools();
-    const names = listed.tools.map((tool) => tool.name);
-    for (const endpoint of ENDPOINTS) {
-      assert.ok(names.includes(endpoint.id), endpoint.id);
-    }
-    for (const alias of DEPRECATED_ALIASES) {
-      const tool = listed.tools.find((item) => item.name === alias.name);
-      assert.ok(tool, alias.name);
-      assert.match(tool.description ?? "", /^Deprecated: use /);
-      assert.equal(tool._meta?.deprecated, true);
-      assert.equal(tool._meta?.replacedBy, alias.endpointId);
-    }
+    const names = listed.tools.map((tool) => tool.name).sort();
+    const expected = ENDPOINTS.map((endpoint) => endpoint.id).sort();
+    assert.deepEqual(names, expected);
+    assert.equal(names.length, 26);
     assert.equal(names.includes("all-countries"), false);
-    assert.equal(names.filter((name) => ENDPOINTS.some((endpoint) => endpoint.id === name)).length, 26);
+    assert.equal(names.includes("ip-hazard-report"), false);
     assert.equal(recorded.requests.length, 0);
   });
 });
@@ -57,6 +49,7 @@ for (const endpoint of ENDPOINTS) {
       const request = recorded.requests[0];
       assert.ok(request);
       assert.equal(request.method, "GET");
+      assert.equal(request.redirect, "error");
       assert.equal(request.url.pathname, endpoint.path);
       assert.equal(request.headers["x-bdc-key"], TEST_API_KEY);
       assert.equal(request.headers.accept, "application/json");
@@ -94,30 +87,6 @@ for (const endpoint of ENDPOINTS) {
     });
   });
 }
-
-test("deprecated aliases call the canonical path", async () => {
-  for (const alias of DEPRECATED_ALIASES) {
-    const endpoint = ENDPOINTS.find((item) => item.id === alias.endpointId);
-    assert.ok(endpoint);
-    const recorded = recordingFetch(fixtureText(endpoint.id), 200);
-    const server = createServer({ apiKey: TEST_API_KEY, fetchImpl: recorded.fetchImpl, maxRetries: 0 });
-    const args = argsFor(endpoint, "required");
-    if (alias.name === "bgp-prefixes") args.isIPv4 = false;
-    await withClient(server, async (client) => {
-      const result = await client.callTool({ name: alias.name, arguments: args });
-      assert.equal(toolText(result).isError, false);
-      const request = recorded.requests[0];
-      assert.ok(request);
-      assert.equal(request.url.pathname, endpoint.path);
-      assert.equal(request.headers["x-bdc-key"], TEST_API_KEY);
-      assert.equal(request.url.searchParams.has("key"), false);
-      if (alias.name === "bgp-prefixes") {
-        assert.equal(request.url.searchParams.get("isv4"), "false");
-        assert.equal(request.url.searchParams.has("isIPv4"), false);
-      }
-    });
-  }
-});
 
 test("ip is optional on ip geolocation", async () => {
   const recorded = recordingFetch(fixtureText("ip-geolocation"), 200);
