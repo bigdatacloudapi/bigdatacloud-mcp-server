@@ -28,7 +28,7 @@ jobs:
       - run: git diff --exit-code
       - run: npm run lint
       - run: npm test
-      - run: python3 scripts/sdk_coverage_check.py --manifest endpoints.json --src src --docs README.md --docs tests --passthrough
+      - run: python3 scripts/sdk_coverage_check.py --manifest endpoints.json --src src --docs README.md --docs tests --docs CHANGELOG.md --passthrough
 
   publish:
     needs: test
@@ -44,8 +44,12 @@ jobs:
           # Node 24 ships npm 11.5.1 or newer, which trusted publishing requires.
           node-version: 24
           registry-url: https://registry.npmjs.org
-          cache: npm
       - run: npm ci
+      - name: Check the tag matches the package version
+        run: |
+          version=$(npm pkg get version | tr -d '"')
+          tag="${GITHUB_REF_NAME#v}"
+          test "$tag" = "$version"
       - name: Publish to npm
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

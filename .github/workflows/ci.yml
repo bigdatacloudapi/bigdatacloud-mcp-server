@@ -32,7 +32,7 @@ jobs:
       - run: npm run lint
       - run: npm run build
       - run: npm test
-      - run: python3 scripts/sdk_coverage_check.py --manifest endpoints.json --src src --docs README.md --docs tests --passthrough
+      - run: python3 scripts/sdk_coverage_check.py --manifest endpoints.json --src src --docs README.md --docs tests --docs CHANGELOG.md --passthrough
 
   live:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
@@ -44,6 +44,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Require the API key
+        env:
+          BIGDATACLOUD_API_KEY: ${{ secrets.BIGDATACLOUD_API_KEY }}
+        run: test -n "$BIGDATACLOUD_API_KEY"
       - name: Live tests
         env:
           BIGDATACLOUD_API_KEY: ${{ secrets.BIGDATACLOUD_API_KEY }}

@@ -32,17 +32,17 @@ Requires Node.js 22 or newer (22, 24 and 26 are the supported release lines).
 
 The server reads the key from the `BIGDATACLOUD_API_KEY` environment variable. Export it in the shell that starts the client, or add an `env` block only on a machine you control. Do not commit the key.
 
-The same command works in Claude Desktop, Cursor (`.cursor/mcp.json`) and VS Code (`.vscode/mcp.json`, under `mcp.servers`). After it is connected, ask for the city of `54.91.86.70`.
+The same command works in Claude Desktop and Cursor (`.cursor/mcp.json`, under `mcpServers`). In VS Code, use `.vscode/mcp.json` with a top-level `servers` key (`mcp.servers` belongs in `settings.json`). After it is connected, ask for the city of `54.91.86.70`.
 
 ## Authentication
 
-Every request sends the key in the `x-bdc-key` header. The key is never placed in the query string, a log line or an error message. A missing key fails the tool call before any request, with kind `Configuration`.
+Every request sends the key in the `x-bdc-key` header. The key is never placed in the query string, a log line or an error message. A missing key, or a key that contains a character outside printable ASCII, fails before any request, with kind `Configuration`.
 
 The keyed API is for server-side use. Browser and mobile apps should use a keyless client-side package instead, for example [`bigdatacloud-reverse-geocode-client`](https://www.npmjs.com/package/bigdatacloud-reverse-geocode-client). The full list is on the [SDK page](https://www.bigdatacloud.com/docs/sdks).
 
 ## All endpoints
 
-Each tool name is the last segment of the path (`ip-geolocation`, `hazard-report`, and so on). The Method column is the name used by the BigDataCloud client libraries. Optional parameters are omitted unless you set them; the API applies its own defaults. `ip` is optional: omit it to use the caller’s address. `asn-info-receiving-from` and `asn-info-transit-to` send `batchSize=10` and `offset=0` when you omit them.
+Each tool name is the last segment of the path (`ip-geolocation`, `hazard-report`, and so on). The Method column is the name used by the BigDataCloud client libraries. Optional parameters are omitted unless you set them; the API applies its own defaults. `ip` is optional: omit it to use the address of the machine running this MCP server, not the end user's address. `asn-info-receiving-from` and `asn-info-transit-to` send `batchSize=10` and `offset=0` when you omit them.
 
 | Group | Method | Endpoint | Docs |
 |---|---|---|---|
@@ -81,13 +81,13 @@ Examples use `54.91.86.70`, ASN `AS14618`, and the Adelaide coordinates `-34.931
 
 **Confidence area.** `ip-geolocation-full`, `ip-geolocation-with-confidence` and `asn-info-full` return `confidenceArea` as one flat list of `{ latitude, longitude }` points. Several polygons may be concatenated. A ring ends where a point repeats that ring’s first point. Split on that repeated point before drawing the area.
 
-**Paging.** Call `asn-rank-list` with `{ "batchSize": 10, "offset": 0 }`, then increase `offset` by `batch`. `batchSize` above the documented maximum is rejected before the request (1000 for rank, prefix and Tor lists; 50 for ASN peer pages and `peersCap`; 20 for `subnetsBatchSize`).
+**Paging.** Call `asn-rank-list` with `{ "batchSize": 10, "offset": 0 }`, then increase `offset` by `batchSize`. `batchSize` above the documented maximum is rejected before the request (1000 for rank, prefix and Tor lists; 50 for ASN peer pages and `peersCap`; 20 for `subnetsBatchSize`). Sizes and `peersCap` must be at least 1. Offsets must be at least 0.
 
 **Reverse geocoding.** Call `reverse-geocode` with `{ "latitude": -34.93129, "longitude": 138.59669 }`. Latitude must be between -90 and 90, and longitude between -180 and 180.
 
 ## Errors
 
-A failed tool returns `isError: true` and a JSON object. The API key is never part of it.
+A failed tool usually returns `isError: true` and a JSON object. The API key is never part of it, not even a prefix. A value of the wrong JSON type (a string where a number is required) is rejected by the tool schema first. That result is plain text beginning `MCP error -32602`, not the JSON object below, so guard `JSON.parse`. An out-of-range number that reaches this server, such as a latitude above 90 or `depthLimit` of 0, is `Configuration`.
 
 | kind | When |
 |---|---|
@@ -96,18 +96,24 @@ A failed tool returns `isError: true` and a JSON object. The API key is never pa
 | `QuotaExceeded` | 403 whose description contains both "monthly" and "reached" |
 | `AccessDenied` | Any other 403. The word "quota" on its own is not a quota failure |
 | `NotFound` | 404 |
-| `InvalidRequest` | 400, 401 and 405. A bad coordinate, too many items or an invalid IP address is HTTP 400 |
-| `Server` | 5xx after retries |
-| `Network` | Connection failure or timeout |
+| `InvalidRequest` | 400, 401, 405, 429 and any other 4xx that is not 403 or 404. A bad coordinate, too many items or an invalid IP address is HTTP 400 |
+| `Server` | 5xx after retries, a 2xx body that is empty, null or not JSON, or an unexpected redirect |
+| `Network` | Connection failure or timeout. A cancelled call is not retried |
 
 ```js
-const body = JSON.parse(result.content[0].text);
+let body;
+try {
+  body = JSON.parse(result.content[0].text);
+} catch {
+  console.error(result.content[0].text);
+  return;
+}
 if (body.kind === "QuotaExceeded") console.error(body.description);
 else if (body.kind) console.error(body.kind, body.status, body.path);
 else console.log(body.country?.name, body.location?.city);
 ```
 
-Only idempotent GET requests are retried, and only on a network error or HTTP 500, 502, 503 or 504. The wait is exponential with jitter. The default is two retries (three attempts). 400, 401, 403, 404 and 405 are not retried. Redirects are refused, so the API key is not sent to another host.
+Only idempotent GET requests are retried, and only on a network error, a timeout, or any HTTP 5xx status. The wait is exponential with jitter. The default is three attempts. 429 and every other 4xx are not retried. A redirect is a `Server` error with the message `unexpected redirect` and is not retried, so the API key is not sent to another host.
 
 ## Raw and extra fields
 
@@ -146,4 +152,4 @@ npm run check
 npm pack --dry-run
 ```
 
-`npm test` runs the mocked suite. Live calls run only when `BIGDATACLOUD_API_KEY` is set, and are skipped when it is absent. `npm run check` is the endpoint coverage check. `npm pack --dry-run` is the release dry run; it builds, tests, and lists the package contents. Publishing is a separate workflow and is not part of this command.
+`npm test` runs the mocked suite. It needs Node.js 22.18 or newer, because the test runner type-strips TypeScript. The published server runs on Node.js 22 or newer. Live calls run only when `BIGDATACLOUD_API_KEY` is set, and are skipped when it is absent. `npm run check` is the endpoint coverage check and needs Python 3, as does `npm run generate`. `npm pack --dry-run` builds the package and lists its contents. Tests run before `npm publish`, not during pack. Publishing is a separate workflow and is not part of this command.

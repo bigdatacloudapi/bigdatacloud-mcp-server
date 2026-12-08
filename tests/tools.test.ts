@@ -49,7 +49,7 @@ for (const endpoint of ENDPOINTS) {
       const request = recorded.requests[0];
       assert.ok(request);
       assert.equal(request.method, "GET");
-      assert.equal(request.redirect, "error");
+      assert.equal(request.redirect, "manual");
       assert.equal(request.url.pathname, endpoint.path);
       assert.equal(request.headers["x-bdc-key"], TEST_API_KEY);
       assert.equal(request.headers.accept, "application/json");

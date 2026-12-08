@@ -1,7 +1,4 @@
-/**
- * Example values used in docs and tests.
- * The IP is pending final owner approval: change this constant to swap it.
- */
+/** Example values used in docs and tests. */
 export const EXAMPLE_IP = "54.91.86.70";
 
 export const EXAMPLE_ASN = "AS14618";

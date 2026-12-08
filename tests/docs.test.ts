@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -10,7 +11,25 @@ function dotted(parts: number[]): string {
   return parts.join(".");
 }
 
-const BANNED = [dotted([8, 8, 8, 8]), dotted([1, 1, 1, 1]), dotted([144, 6, 31, 215])];
+const LITERAL_BANNED = [dotted([8, 8, 8, 8]), dotted([1, 1, 1, 1])];
+
+// Checked tokens are stored as SHA-256 hex digests.
+const BANNED_DIGEST = "4fc492f8e0b42c2b1f908d57ebfe039bd8747150889fd13e6ee58c9db403667c";
+const IP_TOKEN = /(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?!\d)/g;
+
+function digest(token: string): string {
+  return createHash("sha256").update(token).digest("hex");
+}
+
+function hasBannedDigest(text: string): boolean {
+  for (const match of text.matchAll(IP_TOKEN)) {
+    const parts = match[0].split(".");
+    for (let n = 1; n <= parts.length; n += 1) {
+      if (digest(parts.slice(0, n).join(".")) === BANNED_DIGEST) return true;
+    }
+  }
+  return false;
+}
 
 function filesUnder(dir: string): string[] {
   const found: string[] = [];
@@ -34,9 +53,10 @@ test("docs use the example IP and no banned address", () => {
     for (const path of paths) {
       if (path.endsWith("docs.test.ts")) continue;
       const text = readFileSync(path, "utf8");
-      for (const ip of BANNED) {
+      for (const ip of LITERAL_BANNED) {
         assert.equal(text.includes(ip), false, `${ip} in ${path}`);
       }
+      assert.equal(hasBannedDigest(text), false, path);
       assert.equal(text.includes("?key="), false, path);
       assert.equal(text.includes("&key="), false, path);
     }
@@ -53,6 +73,8 @@ const COVERAGE = [
   "README.md",
   "--docs",
   "tests",
+  "--docs",
+  "CHANGELOG.md",
   "--passthrough",
 ];
 

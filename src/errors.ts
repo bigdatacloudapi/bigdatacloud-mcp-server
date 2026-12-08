@@ -90,14 +90,15 @@ function isGenericKeyDenial(description: string): boolean {
 }
 
 export function classifyStatus(status: number, description: string): ErrorKind {
+  if (status >= 300 && status < 400) return "Server";
   if (status === 404) return "NotFound";
-  if (status === 400 || status === 401 || status === 405) return "InvalidRequest";
   if (status === 403) {
     if (isMonthlyQuotaReached(description)) return "QuotaExceeded";
     if (isGenericKeyDenial(description)) return "InvalidKey";
     return "AccessDenied";
   }
-  if (status >= 500) return "Server";
+  if (status >= 500 && status <= 599) return "Server";
+  if (status >= 400 && status <= 499) return "InvalidRequest";
   return "InvalidRequest";
 }
 
@@ -116,9 +117,8 @@ export function readErrorDescription(body: string): string {
   return body.slice(0, 500);
 }
 
-/** Replace the key with its first four characters. A short key is removed entirely. */
+/** Replace every copy of the key with [redacted]. Nothing of the key is kept. */
 export function redactSecret(text: string, secret: string): string {
   if (!secret || !text.includes(secret)) return text;
-  const shown = secret.length <= 4 ? "****" : `${secret.slice(0, 4)}…`;
-  return text.split(secret).join(shown);
+  return text.split(secret).join("[redacted]");
 }

@@ -6,13 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [2.0.0] - 2026-12-09
 
+### Breaking
+
+- Error results changed shape. Version 1.x returned `{error, statusCode, details}` with `isError` false. Version 2.0 returns typed JSON with `isError: true`.
+- Node.js 18 is no longer supported. The engine requirement moved from `>=18` to `>=22`.
+
 ### Added
 
 - `address-space-stats-ipv4`, the IPv4 address-space monitoring tool.
 - Optional parameters that the public API accepts and this server previously omitted: `peersCap`, `sort`, `order`, `bogonsOnly`, `depthLimit`, `subnetsBatchSize` and `subnetsOffset`.
 - Nullable hazard-report fields, including `isAnycast` (boolean or null). Unknown response fields are returned unchanged.
 - Typed error kinds: `Configuration`, `InvalidKey`, `QuotaExceeded`, `AccessDenied`, `NotFound`, `InvalidRequest`, `Server` and `Network`.
-- Retries with jitter for network errors and HTTP 500, 502, 503 and 504. The API key is sent only in the `x-bdc-key` header and is redacted from error text.
+- Retries with jitter for network errors, timeouts and every HTTP 5xx status. The default is three attempts. The API key is sent only in the `x-bdc-key` header and is replaced with `[redacted]` in error text.
 - Mocked tests for all 26 tools, plus live tests that run only when `BIGDATACLOUD_API_KEY` is set.
 - GitHub Actions CI, Dependabot, and a release workflow gated by the `release` environment.
 - MIT `LICENSE` file. The version string is read from `package.json`.
@@ -41,7 +46,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - HTTP 403 is `QuotaExceeded` only when the description contains both "monthly" and "reached". The generic "access denied or your quota limit has been exceeded" description is `InvalidKey`. Any other 403 is `AccessDenied`. HTTP 401 is `InvalidRequest`. Tool errors no longer describe 402 as a quota response.
 - The server starts when an MCP client launches it through the npm bin symlink.
-- Redirects are refused, so the `x-bdc-key` header is not sent to another host.
+- Redirects are not followed. A 3xx response is a `Server` error (`unexpected redirect`) and is not retried, so the `x-bdc-key` header is not sent to another host.
+- A 2xx body that is empty, null or not JSON is a `Server` error. The raw JSON text is still returned when the body is valid, so large integers stay exact.
 - `prefixes-list` uses the wire parameter `isv4`. Omitting it no longer forces `true`.
 
 ### Security

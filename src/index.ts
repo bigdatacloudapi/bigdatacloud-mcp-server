@@ -12,15 +12,22 @@ async function main(): Promise<void> {
   await server.connect(transport);
 }
 
+function entryHref(entry: string): string | undefined {
+  try {
+    return pathToFileURL(realpathSync(entry)).href;
+  } catch {
+    return undefined;
+  }
+}
+
 function isDirectRun(): boolean {
   const entry = process.argv[1];
   if (!entry) return false;
-  try {
-    // npm's bin entry is a symlink. Compare the real file, not the link path.
-    return import.meta.url === pathToFileURL(realpathSync(entry)).href;
-  } catch {
-    return false;
-  }
+  // npm's bin entry is a symlink. Compare the real file, not the link path.
+  // `node dist/index` omits the extension; Node still loads dist/index.js.
+  if (entryHref(entry) === import.meta.url) return true;
+  if (!entry.endsWith(".js") && entryHref(`${entry}.js`) === import.meta.url) return true;
+  return false;
 }
 
 if (isDirectRun()) {

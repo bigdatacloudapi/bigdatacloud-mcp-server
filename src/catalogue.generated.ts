@@ -15,13 +15,13 @@ export const ENDPOINTS: CatalogueEndpoint[] = [
         "name": "asn",
         "type": "string",
         "required": true,
-        "description": "Autonomous System Number as numeric or ASN format (e.g. 123 or AS123 or ASN123)"
+        "description": "Autonomous System Number as numeric or ASN format (e.g. 123 or AS123 or ASN123)."
       },
       {
         "name": "localityLanguage",
         "type": "string",
         "required": false,
-        "description": "Preferred language for locality names in ISO 639-1 format, such as 'en' for English, 'es' for Spanish etc. If the requested language is not available for a requested location, it will default to English. If no English variant is known, will provide the native, local names The server default is en when this parameter is omitted."
+        "description": "Preferred language for locality names in ISO 639-1 format, such as 'en' for English, 'es' for Spanish etc. If the requested language is not available for a requested location, it will default to English. If no English variant is known, will provide the native, local names. The server default is en when this parameter is omitted."
       }
     ],
     "requiredPaging": false,
@@ -40,7 +40,7 @@ export const ENDPOINTS: CatalogueEndpoint[] = [
         "name": "ip",
         "type": "string",
         "required": false,
-        "description": "IPv4 IP address in a string or numeric format or IPv6 IP address in a string format. If omitted, the caller’s IP address is assumed"
+        "description": "IPv4 IP address in a string or numeric format or IPv6 IP address in a string format. If omitted, the caller’s IP address is assumed. Omitting it uses the address of the machine running this MCP server, not the end user."
       },
       {
         "name": "localityLanguage",
@@ -65,13 +65,13 @@ export const ENDPOINTS: CatalogueEndpoint[] = [
         "name": "code",
         "type": "string",
         "required": true,
-        "description": "Country code, acceptable in ISO 3166-1 Alpha-2, Alpha-3 or Numeric code formats"
+        "description": "Country code, acceptable in ISO 3166-1 Alpha-2, Alpha-3 or Numeric code formats."
       },
       {
         "name": "localityLanguage",
         "type": "string",
         "required": false,
-        "description": "Preferred language for locality names in ISO 639-1 format, such as 'en' for English, 'es' for Spanish etc. If the requested language is not available for a requested location, it will default to English. If no English variant is known, will provide the native, local names The server default is en when this parameter is omitted."
+        "description": "Preferred language for locality names in ISO 639-1 format, such as 'en' for English, 'es' for Spanish etc. If the requested language is not available for a requested location, it will default to English. If no English variant is known, will provide the native, local names. The server default is en when this parameter is omitted."
       }
     ],
     "requiredPaging": false,
@@ -90,7 +90,7 @@ export const ENDPOINTS: CatalogueEndpoint[] = [
         "name": "ip",
         "type": "string",
         "required": false,
-        "description": "IPv4 IP address in a string or numeric format or IPv6 IP address in a string format. If omitted, the caller’s IP address is assumed"
+        "description": "IPv4 IP address in a string or numeric format or IPv6 IP address in a string format. If omitted, the caller’s IP address is assumed. Omitting it uses the address of the machine running this MCP server, not the end user."
       }
     ],
     "requiredPaging": false,
@@ -109,7 +109,7 @@ export const ENDPOINTS: CatalogueEndpoint[] = [
         "name": "ip",
         "type": "string",
         "required": false,
-        "description": "IPv4 IP address in a string or numeric format or IPv6 IP address in a string format. If omitted, the caller’s IP address is assumed"
+        "description": "IPv4 IP address in a string or numeric format or IPv6 IP address in a string format. If omitted, the caller’s IP address is assumed. Omitting it uses the address of the machine running this MCP server, not the end user."
       },
       {
         "name": "localityLanguage",
@@ -134,7 +134,7 @@ export const ENDPOINTS: CatalogueEndpoint[] = [
         "name": "ip",
         "type": "string",
         "required": false,
-        "description": "IPv4 IP address in a string or numeric format or IPv6 IP address in a string format. If omitted, the caller’s IP address is assumed"
+        "description": "IPv4 IP address in a string or numeric format or IPv6 IP address in a string format. If omitted, the caller’s IP address is assumed. Omitting it uses the address of the machine running this MCP server, not the end user."
       },
       {
         "name": "localityLanguage",
@@ -159,7 +159,7 @@ export const ENDPOINTS: CatalogueEndpoint[] = [
         "name": "ip",
         "type": "string",
         "required": false,
-        "description": "IPv4 IP address in a string or numeric format or IPv6 IP address in a string format. If omitted, the caller’s IP address is assumed"
+        "description": "IPv4 IP address in a string or numeric format or IPv6 IP address in a string format. If omitted, the caller’s IP address is assumed. Omitting it uses the address of the machine running this MCP server, not the end user."
       },
       {
         "name": "localityLanguage",
@@ -184,13 +184,13 @@ export const ENDPOINTS: CatalogueEndpoint[] = [
         "name": "ip",
         "type": "string",
         "required": false,
-        "description": "IPv4 IP address in a string or numeric format or IPv6 IP address in a string format. If omitted, the caller’s IP address is assumed"
+        "description": "IPv4 IP address in a string or numeric format or IPv6 IP address in a string format. If omitted, the caller’s IP address is assumed. Omitting it uses the address of the machine running this MCP server, not the end user."
       },
       {
         "name": "localityLanguage",
         "type": "string",
         "required": false,
-        "description": "Preferred language for locality names in ISO 639-1 format, such as 'en' for English, 'es' for Spanish etc. If the requested language is not available for a requested location, it will default to English. If no English variant is known, will provide the native, local names The server default is en when this parameter is omitted."
+        "description": "Preferred language for locality names in ISO 639-1 format, such as 'en' for English, 'es' for Spanish etc. If the requested language is not available for a requested location, it will default to English. If no English variant is known, will provide the native, local names. The server default is en when this parameter is omitted."
       }
     ],
     "requiredPaging": false,
@@ -209,13 +209,13 @@ export const ENDPOINTS: CatalogueEndpoint[] = [
         "name": "ip",
         "type": "string",
         "required": false,
-        "description": "IPv4 IP address in a string or numeric format or IPv6 IP address in a string format. If omitted, the caller’s IP address is assumed"
+        "description": "IPv4 IP address in a string or numeric format or IPv6 IP address in a string format. If omitted, the caller’s IP address is assumed. Omitting it uses the address of the machine running this MCP server, not the end user."
       },
       {
         "name": "utcReference",
         "type": "integer",
         "required": false,
-        "description": "UTC time reference in Unix Time Seconds format. When omitted or invalid, the current time is assumed The server default is 0 when this parameter is omitted."
+        "description": "UTC time reference in Unix Time Seconds format. When omitted or invalid, the current time is assumed."
       }
     ],
     "requiredPaging": false,
@@ -234,13 +234,13 @@ export const ENDPOINTS: CatalogueEndpoint[] = [
         "name": "timeZoneId",
         "type": "string",
         "required": true,
-        "description": "Time Zone name in IANA format, for example 'Australia/Sydney'"
+        "description": "Time Zone name in IANA format, for example 'Australia/Sydney'."
       },
       {
         "name": "utcReference",
         "type": "integer",
         "required": false,
-        "description": "UTC reference in Unix Time Seconds format. When omitted or invalid, the current time is assumed The server default is 0 when this parameter is omitted."
+        "description": "UTC reference in Unix Time Seconds format. When omitted or invalid, the current time is assumed."
       }
     ],
     "requiredPaging": false,
@@ -259,7 +259,7 @@ export const ENDPOINTS: CatalogueEndpoint[] = [
         "name": "userAgentRaw",
         "type": "string",
         "required": true,
-        "description": "User agent string input"
+        "description": "User agent string input."
       }
     ],
     "requiredPaging": false,
@@ -278,7 +278,7 @@ export const ENDPOINTS: CatalogueEndpoint[] = [
         "name": "ip",
         "type": "string",
         "required": false,
-        "description": "IPv4 IP address in a string or numeric format or IPv6 IP address in a string format. If omitted, the caller’s IP address is assumed"
+        "description": "IPv4 IP address in a string or numeric format or IPv6 IP address in a string format. If omitted, the caller’s IP address is assumed. Omitting it uses the address of the machine running this MCP server, not the end user."
       }
     ],
     "requiredPaging": false,
@@ -297,20 +297,21 @@ export const ENDPOINTS: CatalogueEndpoint[] = [
         "name": "asn",
         "type": "string",
         "required": true,
-        "description": "Autonomous System Number as numeric or ASN format (e.g. 123 or AS123 or ASN123)"
+        "description": "Autonomous System Number as numeric or ASN format (e.g. 123 or AS123 or ASN123)."
       },
       {
         "name": "localityLanguage",
         "type": "string",
         "required": false,
-        "description": "Preferred language for locality names in ISO 639-1 format, such as 'en' for English, 'es' for Spanish etc. If the requested language is not available for a requested location, it will default to English. If no English variant is known, will provide the native, local names The server default is en when this parameter is omitted."
+        "description": "Preferred language for locality names in ISO 639-1 format, such as 'en' for English, 'es' for Spanish etc. If the requested language is not available for a requested location, it will default to English. If no English variant is known, will provide the native, local names. The server default is en when this parameter is omitted."
       },
       {
         "name": "peersCap",
         "type": "integer",
         "required": false,
-        "description": "This parameter caps the max number of 'receivingFrom' and 'transitTo' entries to retrieve. The default value and the hard limit are 50 Maximum 50.",
-        "max": 50
+        "description": "This parameter caps the max number of 'receivingFrom' and 'transitTo' entries to retrieve. The default value and the hard limit are 50. Minimum 1.",
+        "max": 50,
+        "min": 1
       }
     ],
     "requiredPaging": false,
@@ -329,27 +330,28 @@ export const ENDPOINTS: CatalogueEndpoint[] = [
         "name": "asn",
         "type": "string",
         "required": true,
-        "description": "Autonomous System Number as numeric or ASN format (e.g. 123 or AS123 or ASN123)"
+        "description": "Autonomous System Number as numeric or ASN format (e.g. 123 or AS123 or ASN123)."
       },
       {
         "name": "batchSize",
         "type": "integer",
         "required": true,
-        "description": "number of receivingFrom entries to retrieve. 50 is the hard limit Maximum 50. If you omit it, this tool sends 10.",
-        "max": 50
+        "description": "number of receivingFrom entries to retrieve. 50 is the hard limit. Minimum 1. If you omit it, this tool sends 10.",
+        "max": 50,
+        "min": 1
       },
       {
         "name": "offset",
         "type": "integer",
         "required": true,
-        "description": "the number of receivingFrom entries to skip If you omit it, this tool sends 0.",
+        "description": "the number of receivingFrom entries to skip. Minimum 0. If you omit it, this tool sends 0.",
         "min": 0
       },
       {
         "name": "localityLanguage",
         "type": "string",
         "required": false,
-        "description": "Preferred language for locality names in ISO 639-1 format, such as 'en' for English, 'es' for Spanish etc. If the requested language is not available for a requested location, it will default to English. If no English variant is known, will provide the native, local names The server default is en when this parameter is omitted."
+        "description": "Preferred language for locality names in ISO 639-1 format, such as 'en' for English, 'es' for Spanish etc. If the requested language is not available for a requested location, it will default to English. If no English variant is known, will provide the native, local names. The server default is en when this parameter is omitted."
       }
     ],
     "requiredPaging": true,
@@ -368,27 +370,28 @@ export const ENDPOINTS: CatalogueEndpoint[] = [
         "name": "asn",
         "type": "string",
         "required": true,
-        "description": "Autonomous System Number as numeric or ASN format (e.g. 123 or AS123 or ASN123)"
+        "description": "Autonomous System Number as numeric or ASN format (e.g. 123 or AS123 or ASN123)."
       },
       {
         "name": "batchSize",
         "type": "integer",
         "required": true,
-        "description": "number of transitTo entries to retrieve. 50 is the hard limit Maximum 50. If you omit it, this tool sends 10.",
-        "max": 50
+        "description": "number of transitTo entries to retrieve. 50 is the hard limit. Minimum 1. If you omit it, this tool sends 10.",
+        "max": 50,
+        "min": 1
       },
       {
         "name": "offset",
         "type": "integer",
         "required": true,
-        "description": "the number of transitTo entries to skip If you omit it, this tool sends 0.",
+        "description": "the number of transitTo entries to skip. Minimum 0. If you omit it, this tool sends 0.",
         "min": 0
       },
       {
         "name": "localityLanguage",
         "type": "string",
         "required": false,
-        "description": "Preferred language for locality names in ISO 639-1 format, such as 'en' for English, 'es' for Spanish etc. If the requested language is not available for a requested location, it will default to English. If no English variant is known, will provide the native, local names The server default is en when this parameter is omitted."
+        "description": "Preferred language for locality names in ISO 639-1 format, such as 'en' for English, 'es' for Spanish etc. If the requested language is not available for a requested location, it will default to English. If no English variant is known, will provide the native, local names. The server default is en when this parameter is omitted."
       }
     ],
     "requiredPaging": true,
@@ -407,20 +410,22 @@ export const ENDPOINTS: CatalogueEndpoint[] = [
         "name": "batchSize",
         "type": "integer",
         "required": false,
-        "description": "Requested batch size. Maximum value = 1000 The server default is 10 when this parameter is omitted. Maximum 1000.",
-        "max": 1000
+        "description": "Requested batch size. Maximum value = 1000. The server default is 10 when this parameter is omitted. Minimum 1.",
+        "max": 1000,
+        "min": 1
       },
       {
         "name": "offset",
         "type": "integer",
         "required": false,
-        "description": "Offset. Number of entries to skip The server default is 0 when this parameter is omitted."
+        "description": "Offset. Number of entries to skip. The server default is 0 when this parameter is omitted. Minimum 0.",
+        "min": 0
       },
       {
         "name": "sort",
         "type": "string",
         "required": false,
-        "description": "Sort response by a field value. Default value: rank Allowed values: rank, asn, asnNumeric, organisation, countryCode. The server default is rank when this parameter is omitted.",
+        "description": "Sort response by a field value. Default value: rank. Allowed values: rank, asn, asnNumeric, organisation, countryCode. The server default is rank when this parameter is omitted.",
         "enumValues": [
           "rank",
           "asn",
@@ -433,7 +438,7 @@ export const ENDPOINTS: CatalogueEndpoint[] = [
         "name": "order",
         "type": "string",
         "required": false,
-        "description": "Sort order. Default value: asc Allowed values: asc, desc. The server default is asc when this parameter is omitted.",
+        "description": "Sort order. Default value: asc. Allowed values: asc, desc. The server default is asc when this parameter is omitted.",
         "enumValues": [
           "asc",
           "desc"
@@ -443,7 +448,7 @@ export const ENDPOINTS: CatalogueEndpoint[] = [
         "name": "localityLanguage",
         "type": "string",
         "required": false,
-        "description": "Preferred language for locality names in ISO 639-1 format, such as 'en' for English, 'es' for Spanish etc. If the requested language is not available for a requested location, it will default to English. If no English variant is known, will provide the native, local names The server default is en when this parameter is omitted."
+        "description": "Preferred language for locality names in ISO 639-1 format, such as 'en' for English, 'es' for Spanish etc. If the requested language is not available for a requested location, it will default to English. If no English variant is known, will provide the native, local names. The server default is en when this parameter is omitted."
       }
     ],
     "requiredPaging": false,
@@ -462,26 +467,28 @@ export const ENDPOINTS: CatalogueEndpoint[] = [
         "name": "bogonsOnly",
         "type": "boolean",
         "required": false,
-        "description": "Limit to bogon routes only or not The server default is false when this parameter is omitted."
+        "description": "Limit to bogon routes only or not. The server default is false when this parameter is omitted."
       },
       {
         "name": "batchSize",
         "type": "integer",
         "required": false,
-        "description": "Requested batch size. Maximum value = 1000 The server default is 10 when this parameter is omitted. Maximum 1000.",
-        "max": 1000
+        "description": "Requested batch size. Maximum value = 1000. The server default is 10 when this parameter is omitted. Minimum 1.",
+        "max": 1000,
+        "min": 1
       },
       {
         "name": "offset",
         "type": "integer",
         "required": false,
-        "description": "Offset. Number of entries to skip The server default is 0 when this parameter is omitted."
+        "description": "Offset. Number of entries to skip. The server default is 0 when this parameter is omitted. Minimum 0.",
+        "min": 0
       },
       {
         "name": "sort",
         "type": "string",
         "required": false,
-        "description": "Sort response by a field value. Default value: bgpPrefixNetworkAddress Allowed values: bgpPrefix, bgpPrefixNetworkAddress, bgpPrefixLastAddress, registryStatus, isBogon, isAnnounced, carriers. The server default is bgpPrefixNetworkAddress when this parameter is omitted.",
+        "description": "Sort response by a field value. Default value: bgpPrefixNetworkAddress. Allowed values: bgpPrefix, bgpPrefixNetworkAddress, bgpPrefixLastAddress, registryStatus, isBogon, isAnnounced, carriers. The server default is bgpPrefixNetworkAddress when this parameter is omitted.",
         "enumValues": [
           "bgpPrefix",
           "bgpPrefixNetworkAddress",
@@ -496,7 +503,7 @@ export const ENDPOINTS: CatalogueEndpoint[] = [
         "name": "order",
         "type": "string",
         "required": false,
-        "description": "Sort order. Default value: asc Allowed values: asc, desc. The server default is asc when this parameter is omitted.",
+        "description": "Sort order. Default value: asc. Allowed values: asc, desc. The server default is asc when this parameter is omitted.",
         "enumValues": [
           "asc",
           "desc"
@@ -506,19 +513,19 @@ export const ENDPOINTS: CatalogueEndpoint[] = [
         "name": "asn",
         "type": "string",
         "required": false,
-        "description": "Autonomous System Number as numeric or ASN format (e.g. 123 or AS123 or ASN123)"
+        "description": "Autonomous System Number as numeric or ASN format (e.g. 123 or AS123 or ASN123)."
       },
       {
         "name": "localityLanguage",
         "type": "string",
         "required": false,
-        "description": "Preferred language for locality names in ISO 639-1 format, such as 'en' for English, 'es' for Spanish etc. If the requested language is not available for a requested location, it will default to English. If no English variant is known, will provide the native, local names The server default is en when this parameter is omitted."
+        "description": "Preferred language for locality names in ISO 639-1 format, such as 'en' for English, 'es' for Spanish etc. If the requested language is not available for a requested location, it will default to English. If no English variant is known, will provide the native, local names. The server default is en when this parameter is omitted."
       },
       {
         "name": "isv4",
         "type": "boolean",
         "required": false,
-        "description": "Defines if the request is for ipv4 or ipv6 prefixes only. The 'false' value will make the response list ipv6 prefixes. When omitted, the ipv4 = 'true' value is assumed The server default is true when this parameter is omitted."
+        "description": "Defines if the request is for ipv4 or ipv6 prefixes only. The 'false' value will make the response list ipv6 prefixes. When omitted, the ipv4 = 'true' value is assumed. The server default is true when this parameter is omitted."
       }
     ],
     "requiredPaging": false,
@@ -549,33 +556,35 @@ export const ENDPOINTS: CatalogueEndpoint[] = [
         "name": "cidr",
         "type": "string",
         "required": true,
-        "description": "IPv4 or IPv6 range in CIDR notation, such as 8.0.0.0/8 or 2001:db8::/32. The prefix length can be 0–32 for IPv4 and 0–128 for IPv6. Host bits are ignored. If the range sits inside a single announced BGP prefix, or inside a single unannounced block, the response describes that prefix or block instead"
+        "description": "IPv4 or IPv6 range in CIDR notation, such as 8.0.0.0/8 or 2001:db8::/32. The prefix length can be 0–32 for IPv4 and 0–128 for IPv6. Host bits are ignored. If the range sits inside a single announced BGP prefix, or inside a single unannounced block, the response describes that prefix or block instead."
       },
       {
         "name": "depthLimit",
         "type": "integer",
         "required": false,
-        "description": "Reserved for future use. Must be 1 or more. Larger values don't change the response, which always covers the requested range or its two halves The server default is 1 when this parameter is omitted.",
+        "description": "Reserved for future use. Must be 1 or more. Larger values don't change the response, which always covers the requested range or its two halves. The server default is 1 when this parameter is omitted. Minimum 1.",
         "min": 1
       },
       {
         "name": "localityLanguage",
         "type": "string",
         "required": false,
-        "description": "Preferred language for locality names in ISO 639-1 format, such as 'en' for English, 'es' for Spanish etc. If the requested language is not available for a requested location, it will default to English. If no English variant is known, will provide the native, local names The server default is en when this parameter is omitted."
+        "description": "Preferred language for locality names in ISO 639-1 format, such as 'en' for English, 'es' for Spanish etc. If the requested language is not available for a requested location, it will default to English. If no English variant is known, will provide the native, local names. The server default is en when this parameter is omitted."
       },
       {
         "name": "subnetsBatchSize",
         "type": "integer",
         "required": false,
-        "description": "Number of registered blocks (subnets) to return for each announced network. Defaults to 20, which is also the maximum The server default is 20 when this parameter is omitted. Maximum 20.",
-        "max": 20
+        "description": "Number of registered blocks (subnets) to return for each announced network. Defaults to 20, which is also the maximum. The server default is 20 when this parameter is omitted. Minimum 1.",
+        "max": 20,
+        "min": 1
       },
       {
         "name": "subnetsOffset",
         "type": "integer",
         "required": false,
-        "description": "Number of registered blocks to skip, for paging. Defaults to 0 The server default is 0 when this parameter is omitted."
+        "description": "Number of registered blocks to skip, for paging. Defaults to 0. The server default is 0 when this parameter is omitted. Minimum 0.",
+        "min": 0
       }
     ],
     "requiredPaging": false,
@@ -594,20 +603,22 @@ export const ENDPOINTS: CatalogueEndpoint[] = [
         "name": "batchSize",
         "type": "integer",
         "required": false,
-        "description": "Requested batch size. Maximum value = 1000 The server default is 10 when this parameter is omitted. Maximum 1000.",
-        "max": 1000
+        "description": "Requested batch size. Maximum value = 1000. The server default is 10 when this parameter is omitted. Minimum 1.",
+        "max": 1000,
+        "min": 1
       },
       {
         "name": "offset",
         "type": "integer",
         "required": false,
-        "description": "Offset. Number of entries to skip The server default is 0 when this parameter is omitted."
+        "description": "Offset. Number of entries to skip. The server default is 0 when this parameter is omitted. Minimum 0.",
+        "min": 0
       },
       {
         "name": "sort",
         "type": "string",
         "required": false,
-        "description": "Sort response by a field value. Default value: ip Allowed values: ip, countryCode, countryName, carriers. The server default is ip when this parameter is omitted.",
+        "description": "Sort response by a field value. Default value: ip. Allowed values: ip, countryCode, countryName, carriers. The server default is ip when this parameter is omitted.",
         "enumValues": [
           "ip",
           "countryCode",
@@ -619,7 +630,7 @@ export const ENDPOINTS: CatalogueEndpoint[] = [
         "name": "order",
         "type": "string",
         "required": false,
-        "description": "Sort order. Default value: asc Allowed values: asc, desc. The server default is asc when this parameter is omitted.",
+        "description": "Sort order. Default value: asc. Allowed values: asc, desc. The server default is asc when this parameter is omitted.",
         "enumValues": [
           "asc",
           "desc"
@@ -629,7 +640,7 @@ export const ENDPOINTS: CatalogueEndpoint[] = [
         "name": "localityLanguage",
         "type": "string",
         "required": false,
-        "description": "Preferred language for locality names in ISO 639-1 format, such as 'en' for English, 'es' for Spanish etc. If the requested language is not available for a requested location, it will default to English. If no English variant is known, will provide the native, local names The server default is en when this parameter is omitted."
+        "description": "Preferred language for locality names in ISO 639-1 format, such as 'en' for English, 'es' for Spanish etc. If the requested language is not available for a requested location, it will default to English. If no English variant is known, will provide the native, local names. The server default is en when this parameter is omitted."
       }
     ],
     "requiredPaging": false,
@@ -648,7 +659,7 @@ export const ENDPOINTS: CatalogueEndpoint[] = [
         "name": "emailAddress",
         "type": "string",
         "required": true,
-        "description": "Email address to verify"
+        "description": "Email address to verify."
       }
     ],
     "requiredPaging": false,
@@ -667,19 +678,19 @@ export const ENDPOINTS: CatalogueEndpoint[] = [
         "name": "number",
         "type": "string",
         "required": true,
-        "description": "Phone number to validate"
+        "description": "Phone number to validate."
       },
       {
         "name": "countryCode",
         "type": "string",
         "required": true,
-        "description": "Country code, acceptable in ISO 3166-1 Alpha-2, Alpha-3 or Numeric code formats"
+        "description": "Country code, acceptable in ISO 3166-1 Alpha-2, Alpha-3 or Numeric code formats."
       },
       {
         "name": "localityLanguage",
         "type": "string",
         "required": false,
-        "description": "Preferred language for locality names in ISO 639-1 format, such as 'en' for English, 'es' for Spanish etc. If the requested language is not available for a requested location, it will default to English. If no English variant is known, will provide the native, local names The server default is en when this parameter is omitted."
+        "description": "Preferred language for locality names in ISO 639-1 format, such as 'en' for English, 'es' for Spanish etc. If the requested language is not available for a requested location, it will default to English. If no English variant is known, will provide the native, local names. The server default is en when this parameter is omitted."
       }
     ],
     "requiredPaging": false,
@@ -698,19 +709,19 @@ export const ENDPOINTS: CatalogueEndpoint[] = [
         "name": "number",
         "type": "string",
         "required": true,
-        "description": "Phone number to validate"
+        "description": "Phone number to validate."
       },
       {
         "name": "ip",
         "type": "string",
         "required": false,
-        "description": "IPv4 IP address in a string or numeric format or IPv6 IP address in a string format. If omitted, the caller’s IP address is assumed"
+        "description": "IPv4 IP address in a string or numeric format or IPv6 IP address in a string format. If omitted, the caller’s IP address is assumed. Omitting it uses the address of the machine running this MCP server, not the end user."
       },
       {
         "name": "localityLanguage",
         "type": "string",
         "required": false,
-        "description": "Preferred language for locality names in ISO 639-1 format, such as 'en' for English, 'es' for Spanish etc. If the requested language is not available for a requested location, it will default to English. If no English variant is known, will provide the native, local names The server default is en when this parameter is omitted."
+        "description": "Preferred language for locality names in ISO 639-1 format, such as 'en' for English, 'es' for Spanish etc. If the requested language is not available for a requested location, it will default to English. If no English variant is known, will provide the native, local names. The server default is en when this parameter is omitted."
       }
     ],
     "requiredPaging": false,
@@ -729,13 +740,13 @@ export const ENDPOINTS: CatalogueEndpoint[] = [
         "name": "latitude",
         "type": "number",
         "required": true,
-        "description": "Latitude value as per WGS 84 reference system (GPS system). Expected values are in [-90, 90] range"
+        "description": "Latitude value as per WGS 84 reference system (GPS system). Expected values are in [-90, 90] range."
       },
       {
         "name": "longitude",
         "type": "number",
         "required": true,
-        "description": "Longitude value as per WGS 84 reference system (GPS system). Expected values are in [-180, 180] range"
+        "description": "Longitude value as per WGS 84 reference system (GPS system). Expected values are in [-180, 180] range."
       },
       {
         "name": "localityLanguage",
@@ -760,13 +771,13 @@ export const ENDPOINTS: CatalogueEndpoint[] = [
         "name": "latitude",
         "type": "number",
         "required": true,
-        "description": "Latitude value as per WGS 84 reference system (GPS system). Expected values are in [-90, 90] range"
+        "description": "Latitude value as per WGS 84 reference system (GPS system). Expected values are in [-90, 90] range."
       },
       {
         "name": "longitude",
         "type": "number",
         "required": true,
-        "description": "Longitude value as per WGS 84 reference system (GPS system). Expected values are in [-180, 180] range"
+        "description": "Longitude value as per WGS 84 reference system (GPS system). Expected values are in [-180, 180] range."
       },
       {
         "name": "localityLanguage",
@@ -791,19 +802,19 @@ export const ENDPOINTS: CatalogueEndpoint[] = [
         "name": "latitude",
         "type": "number",
         "required": true,
-        "description": "Latitude value as per WGS 84 reference system (GPS system). Expected values are in [-90, 90] range"
+        "description": "Latitude value as per WGS 84 reference system (GPS system). Expected values are in [-90, 90] range."
       },
       {
         "name": "longitude",
         "type": "number",
         "required": true,
-        "description": "Longitude value as per WGS 84 reference system (GPS system). Expected values are in [-180, 180] range"
+        "description": "Longitude value as per WGS 84 reference system (GPS system). Expected values are in [-180, 180] range."
       },
       {
         "name": "utcReference",
         "type": "integer",
         "required": false,
-        "description": "UTC time reference in Unix Time Seconds format. When omitted or invalid, the current time is assumed The server default is 0 when this parameter is omitted."
+        "description": "UTC time reference in Unix Time Seconds format. When omitted or invalid, the current time is assumed."
       }
     ],
     "requiredPaging": false,

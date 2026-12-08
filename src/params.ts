@@ -44,7 +44,7 @@ export function buildParams(
         if (param.required) throw configError(endpoint, `${param.name} is required`);
         continue;
       }
-      out[param.name] = value;
+      out[param.name] = trimmed;
       continue;
     }
 

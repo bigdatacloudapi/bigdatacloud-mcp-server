@@ -34,6 +34,10 @@ test("403 descriptions map to quota, invalid key, or access denied", () => {
   assert.equal(classifyStatus(403, "Forbidden"), "AccessDenied");
   assert.equal(classifyStatus(401, ""), "InvalidRequest");
   assert.equal(classifyStatus(401, "Invalid API key"), "InvalidRequest");
+  assert.equal(classifyStatus(429, "Too many requests"), "InvalidRequest");
+  assert.equal(classifyStatus(302, "Found"), "Server");
+  assert.equal(classifyStatus(501, "Not implemented"), "Server");
+  assert.equal(classifyStatus(520, "Unknown"), "Server");
   assert.equal(classifyStatus(404, "missing"), "NotFound");
   assert.equal(classifyStatus(400, "bad"), "InvalidRequest");
   assert.equal(classifyStatus(405, "The requested IP address is not valid"), "InvalidRequest");
@@ -139,7 +143,8 @@ test("HTTP errors keep the status, path and description, and hide the key", asyn
       assert.equal(body.description.includes(TEST_API_KEY), false);
       assert.equal(body.message.includes(TEST_API_KEY), false);
       assert.equal(body.body.includes(TEST_API_KEY), false);
-      assert.match(body.description, /test…/);
+      assert.match(body.description, /\[redacted\]/);
+      assert.equal(body.description.includes(TEST_API_KEY.slice(0, 4) + "…"), false);
       assert.equal(text.includes("402"), false);
       assert.equal(calls, 1);
     });
@@ -261,7 +266,10 @@ test("an out-of-range latitude does not call the API", async () => {
       name: "reverse-geocode",
       arguments: { latitude: 90.1, longitude: 0 },
     });
-    assert.equal(toolText(result).isError, true);
+    const { text, isError } = toolText(result);
+    assert.equal(isError, true);
+    const body = JSON.parse(text) as { kind: string };
+    assert.equal(body.kind, "Configuration");
     assert.equal(calls, 0);
   });
 });

@@ -108,7 +108,7 @@ test("tool results keep the raw IPv6 address-count text", async () => {
   await withClient(confidenceServer, async (client) => {
     const result = await client.callTool({
       name: "ip-geolocation-with-confidence",
-      arguments: { ip: "2001:db8:4860::8888" },
+      arguments: { ip: "2001:db8::1" },
     });
     const { text, isError } = toolText(result);
     assert.equal(isError, false);

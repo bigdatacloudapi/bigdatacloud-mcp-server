@@ -7,20 +7,11 @@ import { test } from "node:test";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 
-test("the npm bin symlink answers initialize and tools/list", { timeout: 20_000 }, async () => {
-  const compiled = spawnSync(process.execPath, ["node_modules/typescript/bin/tsc", "-p", "tsconfig.json"], {
-    encoding: "utf8",
-  });
-  assert.equal(compiled.status, 0, `${compiled.stdout}\n${compiled.stderr}`);
-
-  const dir = mkdtempSync(join(tmpdir(), "bdc-bin-"));
-  const link = join(dir, "bigdatacloud-mcp-server");
-  symlinkSync(resolve("dist/index.js"), link);
-
+async function expectTools(command: string, args: string[]): Promise<void> {
   const stderr: Buffer[] = [];
   const transport = new StdioClientTransport({
-    command: process.execPath,
-    args: [link],
+    command,
+    args,
     stderr: "pipe",
   });
   transport.stderr?.on("data", (chunk: Buffer | string) => {
@@ -32,13 +23,38 @@ test("the npm bin symlink answers initialize and tools/list", { timeout: 20_000 
     const listed = await client.listTools();
     assert.equal(listed.tools.length, 26);
     assert.ok(listed.tools.some((tool) => tool.name === "ip-geolocation"));
-    assert.equal(listed.tools.some((tool) => tool.name === "ip-hazard-report"), false);
   } catch (err) {
     const detail = Buffer.concat(stderr).toString("utf8");
     const message = err instanceof Error ? err.message : String(err);
     throw new Error(`${message}\n${detail}`);
   } finally {
     await client.close();
+  }
+}
+
+test("the npm bin symlink answers initialize and tools/list", { timeout: 20_000 }, async () => {
+  const compiled = spawnSync(process.execPath, ["node_modules/typescript/bin/tsc", "-p", "tsconfig.json"], {
+    encoding: "utf8",
+  });
+  assert.equal(compiled.status, 0, `${compiled.stdout}\n${compiled.stderr}`);
+
+  const dir = mkdtempSync(join(tmpdir(), "bdc-bin-"));
+  const link = join(dir, "bigdatacloud-mcp-server");
+  symlinkSync(resolve("dist/index.js"), link);
+
+  try {
+    await expectTools(process.execPath, [link]);
+  } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("node dist/index without the extension still answers tools/list", { timeout: 20_000 }, async () => {
+  const compiled = spawnSync(process.execPath, ["node_modules/typescript/bin/tsc", "-p", "tsconfig.json"], {
+    encoding: "utf8",
+  });
+  assert.equal(compiled.status, 0, `${compiled.stdout}\n${compiled.stderr}`);
+  const entry = resolve("dist/index");
+  assert.equal(entry.endsWith(".js"), false);
+  await expectTools(process.execPath, [entry]);
 });

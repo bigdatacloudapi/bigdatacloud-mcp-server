@@ -24,17 +24,15 @@ function zodFor(param: CatalogueParam): z.ZodTypeAny {
     return param.required ? schema : schema.optional();
   }
   if (param.type === "string") {
-    const schema = (param.required ? z.string().min(1) : z.string()).describe(param.description);
+    const values = param.enumValues;
+    const base =
+      values && values.length > 0 ? z.enum(values as [string, ...string[]]) : z.string();
+    const schema = base.describe(param.description);
     return param.required ? schema : schema.optional();
   }
-  let schema = z.number();
-  if (param.type === "integer") schema = schema.int();
-  if (param.name === "latitude") schema = schema.min(-90).max(90);
-  if (param.name === "longitude") schema = schema.min(-180).max(180);
-  if (typeof param.min === "number") schema = schema.min(param.min);
-  if (typeof param.max === "number") schema = schema.max(param.max);
-  const described = schema.describe(param.description);
-  return param.required ? described : described.optional();
+  // Types only. Range checks stay in buildParams so the tool returns Configuration.
+  const schema = z.number().describe(param.description);
+  return param.required ? schema : schema.optional();
 }
 
 function inputShape(endpoint: CatalogueEndpoint): Record<string, z.ZodTypeAny> {
@@ -57,6 +55,11 @@ function toolDescription(endpoint: CatalogueEndpoint): string {
     "The response JSON is returned unchanged.",
     `Docs: ${endpoint.docsUrl}`,
   ];
+  if (endpoint.params.some((param) => param.name === "ip")) {
+    parts.push(
+      "If you omit ip, the address used is the machine running this MCP server, not the end user.",
+    );
+  }
   if (endpoint.includesHazardReport) parts.push(hazardFieldSummary());
   return parts.join(" ");
 }
@@ -76,12 +79,13 @@ async function callEndpoint(
   endpoint: CatalogueEndpoint,
   args: Record<string, unknown>,
   clientOptions: BdcClientOptions,
+  signal?: AbortSignal,
 ) {
   let client: BdcClient;
   try {
     client = new BdcClient(clientOptions);
     const params = buildParams(endpoint, args);
-    const body = await client.request(endpoint.path, params);
+    const body = await client.request(endpoint.path, params, signal);
     return textResult(body);
   } catch (err) {
     if (err instanceof BdcError) return errorResult(err);
@@ -125,7 +129,8 @@ export function createServer(options: ServerOptions = {}): McpServer {
         inputSchema: inputShape(endpoint),
         annotations,
       },
-      async (args) => callEndpoint(endpoint, args as Record<string, unknown>, clientOptions),
+      async (args, extra) =>
+        callEndpoint(endpoint, args as Record<string, unknown>, clientOptions, extra.signal),
     );
   }
 
