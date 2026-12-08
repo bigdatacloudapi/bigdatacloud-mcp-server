@@ -1,16 +1,31 @@
 {
   "name": "@bigdatacloudapi/mcp-server",
-  "version": "1.1.0",
-  "description": "BigDataCloud MCP Server — IP Geolocation, Reverse Geocoding, Network, Timezone, Phone/Email Validation and more for AI assistants",
+  "version": "2.0.0",
+  "description": "BigDataCloud MCP server with 26 public keyed API tools for IP geolocation, reverse geocoding, network engineering, and phone and email verification.",
   "main": "dist/index.js",
   "bin": {
     "bigdatacloud-mcp-server": "dist/index.js"
   },
   "type": "module",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
   "scripts": {
+    "generate": "python3 scripts/gen_mcp_catalogue.py",
+    "prebuild": "npm run generate",
     "build": "tsc",
+    "lint": "tsc --noEmit && tsc -p tsconfig.test.json",
+    "test": "node --test tests/*.test.ts",
+    "check": "python3 scripts/sdk_coverage_check.py --manifest endpoints.json --src src --docs README.md --passthrough",
     "start": "node dist/index.js",
-    "dev": "tsc && node dist/index.js"
+    "prepublishOnly": "npm run build && npm test && npm run check"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   },
   "keywords": [
     "mcp",
@@ -20,29 +35,29 @@
     "geolocation",
     "reverse-geocoding",
     "ip-address",
-    "geoip",
     "asn",
     "timezone",
-    "ai-tools",
-    "claude",
-    "llm"
+    "ai-tools"
   ],
   "author": "BigDataCloud Pty Ltd",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/bigdatacloudapi/bigdatacloud-mcp-server"
+    "url": "git+https://github.com/bigdatacloudapi/bigdatacloud-mcp-server.git"
   },
   "homepage": "https://www.bigdatacloud.com",
-  "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.0.0",
-    "zod": "^3.23.0"
-  },
-  "devDependencies": {
-    "@types/node": "^22.0.0",
-    "typescript": "^5.7.0"
+  "bugs": {
+    "url": "https://github.com/bigdatacloudapi/bigdatacloud-mcp-server/issues"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.6"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.0",
+    "typescript": "^5.9.3"
   }
 }

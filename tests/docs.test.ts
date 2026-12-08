@@ -1,0 +1,62 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
+import { test } from "node:test";
+import { EXAMPLE_IP } from "../src/examples.ts";
+
+function dotted(parts: number[]): string {
+  return parts.join(".");
+}
+
+const BANNED = [dotted([8, 8, 8, 8]), dotted([1, 1, 1, 1]), dotted([144, 6, 31, 215])];
+
+function filesUnder(dir: string): string[] {
+  const found: string[] = [];
+  for (const name of readdirSync(dir)) {
+    if (name === "node_modules" || name === "dist" || name === ".git") continue;
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) found.push(...filesUnder(path));
+    else found.push(path);
+  }
+  return found;
+}
+
+test("docs use the example IP and no banned address", () => {
+  const readme = readFileSync("README.md", "utf8");
+  assert.ok(readme.includes(EXAMPLE_IP));
+  assert.match(readme, /BIGDATACLOUD_API_KEY/);
+  assert.match(readme, /x-bdc-key/);
+  const roots = ["README.md", "CHANGELOG.md", "smithery.yaml", "src", "tests"];
+  for (const root of roots) {
+    const paths = statSync(root).isDirectory() ? filesUnder(root) : [root];
+    for (const path of paths) {
+      if (path.endsWith("docs.test.ts")) continue;
+      const text = readFileSync(path, "utf8");
+      for (const ip of BANNED) {
+        assert.equal(text.includes(ip), false, `${ip} in ${path}`);
+      }
+      assert.equal(text.includes("?key="), false, path);
+      assert.equal(text.includes("&key="), false, path);
+    }
+  }
+});
+
+test("coverage check reports zero failures", () => {
+  const result = spawnSync(
+    "python3",
+    [
+      "scripts/sdk_coverage_check.py",
+      "--manifest",
+      "endpoints.json",
+      "--src",
+      "src",
+      "--docs",
+      "README.md",
+      "--passthrough",
+    ],
+    { encoding: "utf8" },
+  );
+  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+  assert.match(result.stdout, /0 failure\(s\)/);
+});
