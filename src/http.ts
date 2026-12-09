@@ -91,10 +91,15 @@ function isRedirect(response: Response): boolean {
   return response.type === "opaqueredirect" || (response.status >= 300 && response.status < 400);
 }
 
-/** A 2xx body must be a JSON object. Empty, null, arrays, primitives and non-JSON are rejected. */
+/** A 2xx body must be a JSON object. Empty and non-JSON text are rejected, as are null, arrays and primitives. */
 function assertJsonDocument(body: string): void {
   if (body.trim() === "") throw new Error("empty");
-  const parsed: unknown = JSON.parse(body);
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(body);
+  } catch {
+    throw new Error("not-json");
+  }
   if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
     throw new Error("not-object");
   }
@@ -238,11 +243,12 @@ export class BdcClient {
         if (response.ok) {
           try {
             assertJsonDocument(body);
-          } catch {
+          } catch (err) {
+            const notObject = err instanceof Error && err.message === "not-object";
             throw new BdcError({
               kind: "Server",
               status: response.status,
-              message: "The response was not JSON",
+              message: notObject ? "The response was not a JSON object" : "The response was not JSON",
               path,
               body: redactSecret(body, this.#apiKey).slice(0, 8000),
             });

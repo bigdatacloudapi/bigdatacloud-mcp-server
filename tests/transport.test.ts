@@ -109,7 +109,16 @@ test("501 and 520 are retried three times by default, and 429 is sent once", asy
 });
 
 test("a non-object 2xx body is a Server error and is not retried", async () => {
-  for (const body of ["<html>proxy</html>", "", "null", "[1,2]", '"x"', "42", "true"]) {
+  const cases = [
+    { body: "<html>proxy</html>", message: "The response was not JSON" },
+    { body: "", message: "The response was not JSON" },
+    { body: "null", message: "The response was not a JSON object" },
+    { body: "[1,2]", message: "The response was not a JSON object" },
+    { body: '"x"', message: "The response was not a JSON object" },
+    { body: "42", message: "The response was not a JSON object" },
+    { body: "true", message: "The response was not a JSON object" },
+  ];
+  for (const item of cases) {
     let calls = 0;
     const client = new BdcClient({
       apiKey: TEST_API_KEY,
@@ -118,16 +127,16 @@ test("a non-object 2xx body is a Server error and is not retried", async () => {
       },
       fetchImpl: async () => {
         calls += 1;
-        return new Response(body, { status: 200, headers: { "content-type": "text/html" } });
+        return new Response(item.body, { status: 200, headers: { "content-type": "text/html" } });
       },
     });
     await assert.rejects(client.request("/data/ip-geolocation"), (err: unknown) => {
       assert.ok(err instanceof BdcError);
       assert.equal(err.kind, "Server");
-      assert.equal(err.message, "The response was not JSON");
+      assert.equal(err.message, item.message);
       return true;
     });
-    assert.equal(calls, 1, JSON.stringify(body));
+    assert.equal(calls, 1, JSON.stringify(item.body));
   }
 });
 

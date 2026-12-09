@@ -48,7 +48,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - HTTP 403 is `QuotaExceeded` only when the description contains both "monthly" and "reached". The generic "access denied or your quota limit has been exceeded" description is `InvalidKey`. Any other 403 is `AccessDenied`. HTTP 401 is `InvalidRequest`. Tool errors no longer describe 402 as a quota response.
 - The server starts when an MCP client launches it through the npm bin symlink.
 - Redirects are not followed. A 3xx response is a `Server` error (`unexpected redirect`) and is not retried, so the `x-bdc-key` header is not sent to another host.
-- A 2xx body that is empty, null, an array, a primitive or not JSON is a `Server` error. A JSON object is still returned as the original text, so large integers stay exact.
+- A 2xx body that is empty or not JSON is a `Server` error (`The response was not JSON`). JSON null, an array or a primitive is a `Server` error (`The response was not a JSON object`). A JSON object is still returned as the original text, so large integers stay exact.
 - `prefixes-list` uses the wire parameter `isv4`. Omitting it no longer forces `true`.
 
 ### Security

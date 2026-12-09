@@ -97,7 +97,7 @@ A failed tool usually returns `isError: true` and a JSON object. The API key is 
 | `AccessDenied` | Any other 403. The word "quota" on its own is not a quota failure |
 | `NotFound` | 404 |
 | `InvalidRequest` | 400, 401, 405, 429 and any other 4xx that is not 403 or 404. A bad coordinate, too many items or an invalid IP address is HTTP 400 |
-| `Server` | 5xx after retries, a 2xx body that is empty, null, an array, a primitive or not JSON, or an unexpected redirect |
+| `Server` | 5xx after retries, a 2xx body that is empty or not JSON (`The response was not JSON`), JSON that is not an object (`The response was not a JSON object`), or an unexpected redirect |
 | `Network` | Connection failure or timeout. A cancelled call is not retried |
 
 ```js
