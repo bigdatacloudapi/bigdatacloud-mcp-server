@@ -29,6 +29,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `utcReference` is an integer number of Unix seconds.
 - `asn-info-receiving-from` and `asn-info-transit-to` send `batchSize=10` and `offset=0` when those arguments are omitted. Other optional parameters are omitted so the API can apply its own defaults.
 - Supported Node.js releases are 22, 24 and 26.
+- The phone example is the ACMA fictional mobile `+61491570006` with country code `au`. The same number is used when an IP address supplies the country.
 
 ### Removed
 

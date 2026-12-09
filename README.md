@@ -75,7 +75,7 @@ Each tool name is the last segment of the path (`ip-geolocation`, `hazard-report
 
 ## Common recipes
 
-Examples use `54.91.86.70`, ASN `AS14618`, and the Adelaide coordinates `-34.93129, 138.59669`.
+Examples use `54.91.86.70`, ASN `AS14618`, the Adelaide coordinates `-34.93129, 138.59669`, and the ACMA fictional mobile `+61491570006` with country code `au`.
 
 **Hazard report.** Call `hazard-report` with `{ "ip": "54.91.86.70" }`. Booleans such as `isAnycast` are true, false, or null. When a boolean is missing, treat it as null. This server does not turn a missing boolean into false. `ip-geolocation-full` returns the same object as `hazardReport`.
 
