@@ -91,11 +91,13 @@ function isRedirect(response: Response): boolean {
   return response.type === "opaqueredirect" || (response.status >= 300 && response.status < 400);
 }
 
-/** An empty body, JSON null, or any non-JSON 2xx body is not a successful result. */
+/** A 2xx body must be a JSON object. Empty, null, arrays, primitives and non-JSON are rejected. */
 function assertJsonDocument(body: string): void {
   if (body.trim() === "") throw new Error("empty");
   const parsed: unknown = JSON.parse(body);
-  if (parsed === null) throw new Error("null");
+  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+    throw new Error("not-object");
+  }
 }
 
 /**

@@ -108,8 +108,8 @@ test("501 and 520 are retried three times by default, and 429 is sent once", asy
   assert.equal(limited, 1);
 });
 
-test("a non-JSON, empty or null 2xx body is a Server error and is not retried", async () => {
-  for (const body of ["<html>proxy</html>", "", "null"]) {
+test("a non-object 2xx body is a Server error and is not retried", async () => {
+  for (const body of ["<html>proxy</html>", "", "null", "[1,2]", '"x"', "42", "true"]) {
     let calls = 0;
     const client = new BdcClient({
       apiKey: TEST_API_KEY,
@@ -131,7 +131,24 @@ test("a non-JSON, empty or null 2xx body is a Server error and is not retried", 
   }
 });
 
-test("a JSON 2xx body is returned as the original text", async () => {
+test("a 500 is a Server error and the key is not in the text", async () => {
+  const client = new BdcClient({
+    apiKey: TEST_API_KEY,
+    maxRetries: 0,
+    fetchImpl: async () =>
+      new Response(`unavailable ${TEST_API_KEY}`, { status: 500, headers: { "content-type": "text/plain" } }),
+  });
+  await assert.rejects(client.request("/data/ip-geolocation"), (err: unknown) => {
+    assert.ok(err instanceof BdcError);
+    assert.equal(err.kind, "Server");
+    const text = JSON.stringify(err);
+    assert.equal(text.includes(TEST_API_KEY), false);
+    assert.match(text, /\[redacted\]/);
+    return true;
+  });
+});
+
+test("a JSON object 2xx body is returned as the original text", async () => {
   const raw = '{"totalAddresses": 4835703278458516698824704}';
   const client = new BdcClient({
     apiKey: TEST_API_KEY,
