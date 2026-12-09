@@ -5,7 +5,7 @@ startCommand:
     properties:
       BIGDATACLOUD_API_KEY:
         type: string
-        description: "Your BigDataCloud API key. Get a free key at https://www.bigdatacloud.com/login"
+        description: "BigDataCloud API key from https://www.bigdatacloud.com/signup. The server sends it in the x-bdc-key header."
     required:
       - BIGDATACLOUD_API_KEY
   commandFunction: |-
