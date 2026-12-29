@@ -35,6 +35,7 @@ jobs:
       - run: python3 scripts/sdk_coverage_check.py --manifest endpoints.json --src src --docs README.md --docs tests --docs CHANGELOG.md --passthrough
 
   live:
+    # Pull requests skip this job so fork PRs stay green without repo/org secrets.
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     steps:
@@ -44,12 +45,15 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Live tests
+      - name: Require BIGDATACLOUD_API_KEY
         env:
           BIGDATACLOUD_API_KEY: ${{ secrets.BIGDATACLOUD_API_KEY }}
         run: |
           if [ -z "$BIGDATACLOUD_API_KEY" ]; then
-            echo "::notice::BIGDATACLOUD_API_KEY is not set; skipping live tests."
-            exit 0
+            echo "::error::BIGDATACLOUD_API_KEY is missing or empty. Live API tests are required on schedule, push to main, and workflow_dispatch, and cannot be skipped. Configure the BIGDATACLOUD_API_KEY secret (for example as an organization secret) and re-run."
+            exit 1
           fi
-          npm test
+      - name: Live tests
+        env:
+          BIGDATACLOUD_API_KEY: ${{ secrets.BIGDATACLOUD_API_KEY }}
+        run: npm test
